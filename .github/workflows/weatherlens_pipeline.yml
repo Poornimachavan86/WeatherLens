@@ -1,5 +1,5 @@
 
-name: WeatherLens Automated Pipeline
+name: WeatherLens Pipeline
 
 on:
   workflow_dispatch:
@@ -11,24 +11,24 @@ permissions:
   contents: read
 
 jobs:
-  weather-collection:
+  collect-weather:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Python setup
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install packages
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Test database connection
+      - name: Test database
         env:
           PGHOST: ${{ secrets.PGHOST }}
           PGPORT: ${{ secrets.PGPORT }}
@@ -38,7 +38,7 @@ jobs:
           PGSSLMODE: require
         run: python -m database.db
 
-      - name: Collect weather forecasts
+      - name: Collect and ingest weather
         env:
           PGHOST: ${{ secrets.PGHOST }}
           PGPORT: ${{ secrets.PGPORT }}
@@ -46,5 +46,6 @@ jobs:
           PGUSER: ${{ secrets.PGUSER }}
           PGPASSWORD: ${{ secrets.PGPASSWORD }}
           PGSSLMODE: require
-        run: python -m collectors.multi_model_forecast
-
+        run: |
+          python -m collectors.REPLACE_WITH_ACTUAL_MODULE
+          python -m database.ingest_live_forecasts
