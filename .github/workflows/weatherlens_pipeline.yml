@@ -46,5 +46,5 @@ jobs:
           PGUSER: ${{ secrets.PGUSER }}
           PGPASSWORD: ${{ secrets.PGPASSWORD }}
           PGSSLMODE: require
-        run: python -m collectors.forecast_collector
+        run: python -m collectors.multi_model_forecast
 
