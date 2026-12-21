@@ -1,0 +1,9 @@
+
+{
+    "temperature_high_celsius": 40,
+    "temperature_low_celsius": 5,
+    "heavy_precipitation_mm_per_hour": 10,
+    "high_wind_speed_kmh": 50,
+    "anomaly_z_score": 2.5,
+    "cooldown_hours": 6
+}

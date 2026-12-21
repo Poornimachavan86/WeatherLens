@@ -1,0 +1,9 @@
+city,model_name,sample_count,mae,bias,trust_score
+Chennai,ECMWF IFS,720.0,0.737,0.198,96.25
+Chennai,NOAA GFS Global,720.0,1.176,-0.27,85.56
+Delhi,ECMWF IFS,720.0,1.205,0.546,83.89
+Delhi,NOAA GFS Global,720.0,4.533,4.522,20.42
+Hyderabad,ECMWF IFS,720.0,1.145,0.559,83.06
+Hyderabad,NOAA GFS Global,720.0,1.042,0.081,87.78
+Mumbai,ECMWF IFS,720.0,1.302,1.234,81.39
+Mumbai,NOAA GFS Global,720.0,2.484,2.484,36.11

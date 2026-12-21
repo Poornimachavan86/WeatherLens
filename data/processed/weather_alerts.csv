@@ -1,0 +1,8 @@
+city,model_name,timestamp,alert_type,severity,message
+Hyderabad,NOAA GFS Global,2026-12-21 15:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 30.4 C
+Mumbai,ECMWF IFS,2026-12-21 17:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 27.4 C
+Mumbai,NOAA GFS Global,2026-12-21 00:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 26.7 C
+Delhi,ECMWF IFS,2026-12-21 00:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 12.8 C
+Delhi,NOAA GFS Global,2026-12-21 00:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 18.3 C
+Chennai,ECMWF IFS,2026-12-21 09:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 27.8 C
+Chennai,NOAA GFS Global,2026-12-21 05:00:00,UNUSUAL_WEATHER,MEDIUM,Statistical weather anomaly detected. Forecast temperature: 24.1 C
