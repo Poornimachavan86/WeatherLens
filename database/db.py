@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -7,18 +6,58 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Load local credentials from .env
 load_dotenv(ROOT / ".env")
+
+
+def get_database_config():
+
+    # First read local environment variables.
+    config = {
+        "host": os.getenv("PGHOST"),
+        "port": os.getenv("PGPORT", "5432"),
+        "dbname": os.getenv("PGDATABASE"),
+        "user": os.getenv("PGUSER"),
+        "password": os.getenv("PGPASSWORD"),
+        "sslmode": os.getenv("PGSSLMODE", "require"),
+    }
+
+    # When running on Streamlit Cloud, use Streamlit Secrets.
+    try:
+        import streamlit as st
+
+        if "postgres" in st.secrets:
+            secrets = st.secrets["postgres"]
+
+            for key in config:
+                config[key] = secrets.get(
+                    key,
+                    config[key]
+                )
+
+    except Exception:
+        # If Streamlit Secrets are unavailable,
+        # continue using local .env credentials.
+        pass
+
+    return config
 
 
 def get_connection(database=None):
 
+    config = get_database_config()
+
+    if not config["host"] or not config["user"] or not config["password"]:
+        raise ValueError(
+            "Database credentials are missing. "
+            "Check your .env or Streamlit secrets.toml file."
+        )
+
+    if database:
+        config["dbname"] = database
+
     return psycopg.connect(
-        host=os.getenv("PGHOST"),
-        port=os.getenv("PGPORT", "5432"),
-        dbname=database or os.getenv("PGDATABASE"),
-        user=os.getenv("PGUSER"),
-        password=os.getenv("PGPASSWORD"),
-        sslmode=os.getenv("PGSSLMODE", "require"),
+        **config,
         connect_timeout=20
     )
 
