@@ -89,7 +89,7 @@ def main():
         DO NOTHING
     """
 
-    with get_connection("weatherlens") as connection:
+    with get_connection() as connection:
 
         with connection.cursor() as cursor:
 

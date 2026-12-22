@@ -1,33 +1,93 @@
-
 import streamlit as st
 
+from admin_auth import current_admin_session
+
+
 st.set_page_config(
-    page_title="WeatherLens",
-    page_icon="🌦️",
-    layout="wide"
+    page_title="WeatherLens | Weather intelligence",
+    page_icon=":material/partly_cloudy_day:",
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-st.title("🌦️ WeatherLens")
-
-st.subheader(
-    "Cloud-Based Weather Monitoring "
-    "and Forecasting Platform"
+st.sidebar.title("WeatherLens", anchor=False)
+st.sidebar.caption("Weather now. Forecasts next. Confidence always.")
+st.sidebar.info(
+    "Public weather dashboards are read-only.",
+    icon=":material/lock:",
 )
 
-st.write(
-    """
-    Welcome to WeatherLens.
+admin_session = current_admin_session()
+if admin_session:
+    st.sidebar.success(f"Admin session · {admin_session['email']}")
 
-    Use the sidebar to explore:
-    
-    1. Overview
-    2. Place Details
-    3. Forecast Trust
-    4. Weather Intelligence & Alerts
-    5. System Health
-    """
-)
+pages = [
+    st.Page(
+        "app_pages/home.py",
+        title="WeatherLens",
+        url_path="home",
+        icon=":material/partly_cloudy_day:",
+        help="WeatherLens overview.",
+        default=True,
+        visibility="hidden",
+    ),
+    st.Page(
+        "app_pages/1_Overview.py",
+        title="Overview",
+        url_path="Overview",
+        icon=":material/wb_sunny:",
+        help="Live weather for a searched place, regions, and representative world cities.",
+    ),
+    st.Page(
+        "app_pages/2_Place_Details.py",
+        title="Place",
+        icon=":material/location_on:",
+        help="Explore current conditions, an interactive forecast, and weather history for any searched place.",
+    ),
+    st.Page(
+        "app_pages/6_Admin_Login.py",
+        title="Admin sign-in",
+        url_path="Admin",
+        icon=":material/lock:",
+        help=(
+            "Sign in with a Supabase Auth account listed in the server-side "
+            "WeatherLens Admin allowlist."
+        ),
+    ),
+]
 
-st.info(
-    "Select a page from the sidebar to begin."
-)
+if admin_session:
+    pages.extend(
+        [
+            st.Page(
+                "app_pages/3_Forecast_Trust.py",
+                title="Forecast evaluation",
+                icon=":material/monitoring:",
+                help=(
+                    "Private model evaluation against ERA5 reanalysis, with "
+                    "MAE, bias, trust scores, and sample counts."
+                ),
+            ),
+            st.Page(
+                "app_pages/4_Weather_Intelligence.py",
+                title="Alerts & intelligence",
+                icon=":material/warning:",
+                help=(
+                    "Private review of seasonal anomaly signals, saved alerts, "
+                    "and threshold checks."
+                ),
+            ),
+            st.Page(
+                "app_pages/5_System_Health.py",
+                title="System health",
+                icon=":material/settings:",
+                help=(
+                    "Private operations console for database, pipeline, API, "
+                    "and processed-data health."
+                ),
+            ),
+        ]
+    )
+
+page = st.navigation(pages, position="top")
+page.run()

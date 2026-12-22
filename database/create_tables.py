@@ -72,16 +72,17 @@ TABLES = [
 
 
 def main():
+    print("SUPABASE DATABASE SETUP\n")
 
-    with get_connection("weatherlens") as connection:
+    with get_connection() as connection:
+        print("Connection successful!")
 
         with connection.cursor() as cursor:
 
             for table_sql in TABLES:
                 cursor.execute(table_sql)
-                print("Table created or verified.")
 
-    print("\nAll WeatherLens tables are ready!")
+    print("Tables created successfully!")
 
 
 if __name__ == "__main__":

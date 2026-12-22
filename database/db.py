@@ -25,7 +25,7 @@ def get_setting(key, default=None):
         return default
 
 
-def get_connection(database=None):
+def get_connection(database=None, connect_timeout=20):
 
     host = get_setting("PGHOST")
     port = get_setting("PGPORT", "5432")
@@ -47,7 +47,35 @@ def get_connection(database=None):
         user=user,
         password=password,
         sslmode=sslmode,
-        connect_timeout=20
+        connect_timeout=connect_timeout
+    )
+
+
+def get_read_connection(connect_timeout=5):
+    """Connect to PostgreSQL using credentials reserved for read-only app access."""
+
+    host = get_setting("APP_PGHOST") or get_setting("PGHOST")
+    port = get_setting("APP_PGPORT") or get_setting("PGPORT", "5432")
+    dbname = get_setting("APP_PGDATABASE") or get_setting("PGDATABASE")
+    user = get_setting("APP_PGUSER")
+    password = get_setting("APP_PGPASSWORD")
+    sslmode = get_setting("APP_PGSSLMODE") or get_setting("PGSSLMODE", "require")
+
+    if not all([host, dbname, user, password]):
+        raise ValueError(
+            "Read-only app database configuration is incomplete. "
+            "Set APP_PGUSER and APP_PGPASSWORD after creating the restricted database role."
+        )
+
+    return psycopg.connect(
+        host=host,
+        port=port,
+        dbname=dbname,
+        user=user,
+        password=password,
+        sslmode=sslmode,
+        connect_timeout=connect_timeout,
+        options="-c default_transaction_read_only=on",
     )
 
 
