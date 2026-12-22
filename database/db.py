@@ -6,58 +6,47 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Load local credentials from .env
 load_dotenv(ROOT / ".env")
 
 
-def get_database_config():
+def get_setting(key, default=None):
+    # First check local environment variables.
+    value = os.getenv(key)
 
-    # First read local environment variables.
-    config = {
-        "host": os.getenv("PGHOST"),
-        "port": os.getenv("PGPORT", "5432"),
-        "dbname": os.getenv("PGDATABASE"),
-        "user": os.getenv("PGUSER"),
-        "password": os.getenv("PGPASSWORD"),
-        "sslmode": os.getenv("PGSSLMODE", "require"),
-    }
+    if value:
+        return value
 
-    # When running on Streamlit Cloud, use Streamlit Secrets.
+    # Then check Streamlit Cloud secrets.
     try:
         import streamlit as st
-
-        if "postgres" in st.secrets:
-            secrets = st.secrets["postgres"]
-
-            for key in config:
-                config[key] = secrets.get(
-                    key,
-                    config[key]
-                )
-
+        value = st.secrets.get(key, default)
+        return value
     except Exception:
-        # If Streamlit Secrets are unavailable,
-        # continue using local .env credentials.
-        pass
-
-    return config
+        return default
 
 
 def get_connection(database=None):
 
-    config = get_database_config()
+    host = get_setting("PGHOST")
+    port = get_setting("PGPORT", "5432")
+    dbname = database or get_setting("PGDATABASE")
+    user = get_setting("PGUSER")
+    password = get_setting("PGPASSWORD")
+    sslmode = get_setting("PGSSLMODE", "require")
 
-    if not config["host"] or not config["user"] or not config["password"]:
+    if not all([host, dbname, user, password]):
         raise ValueError(
-            "Database credentials are missing. "
-            "Check your .env or Streamlit secrets.toml file."
+            "Database configuration is incomplete. "
+            "Check your .env file or Streamlit secrets."
         )
 
-    if database:
-        config["dbname"] = database
-
     return psycopg.connect(
-        **config,
+        host=host,
+        port=port,
+        dbname=dbname,
+        user=user,
+        password=password,
+        sslmode=sslmode,
         connect_timeout=20
     )
 
