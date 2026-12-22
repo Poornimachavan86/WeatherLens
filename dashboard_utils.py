@@ -41,3 +41,18 @@ def database_status():
 
     except Exception as error:
         return False, str(error)
+
+
+def show_table(table_name):
+    """Render a WeatherLens table with an accessible description."""
+
+    data = load_table(table_name)
+
+    if data.empty:
+        st.info(f"No records available in {table_name} yet.")
+    else:
+        st.dataframe(
+            data,
+            hide_index=True,
+            alt=f"Records from {table_name}",
+        )

@@ -47,5 +47,6 @@ jobs:
           PGPASSWORD: ${{ secrets.PGPASSWORD }}
           PGSSLMODE: require
         run: |
-          python -m collectors.REPLACE_WITH_ACTUAL_MODULE
+          python -m database.create_tables
+          python -m collectors.multi_model_forecast
           python -m database.ingest_live_forecasts

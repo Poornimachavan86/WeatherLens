@@ -56,6 +56,9 @@ def load_forecasts():
 def generate_alerts(forecasts, rules):
 
     records = []
+    temperature_rules = rules["temperature"]
+    rainfall_rules = rules["rainfall"]
+    wind_rules = rules["wind_speed"]
 
     for result in forecasts:
 
@@ -80,9 +83,9 @@ def generate_alerts(forecasts, rules):
                     "message": message
                 })
 
-            if temperature is not None:
+            if temperature_rules["enabled"] and temperature is not None:
 
-                if temperature >= rules["temperature_high_celsius"]:
+                if temperature >= temperature_rules["high_celsius"]:
 
                     add_alert(
                         "HIGH_TEMPERATURE",
@@ -90,7 +93,7 @@ def generate_alerts(forecasts, rules):
                         f"Forecast temperature is {temperature} C"
                     )
 
-                elif temperature <= rules["temperature_low_celsius"]:
+                elif temperature <= temperature_rules["low_celsius"]:
 
                     add_alert(
                         "LOW_TEMPERATURE",
@@ -98,9 +101,9 @@ def generate_alerts(forecasts, rules):
                         f"Forecast temperature is {temperature} C"
                     )
 
-            if precipitation is not None:
+            if rainfall_rules["enabled"] and precipitation is not None:
 
-                if precipitation >= rules["heavy_precipitation_mm_per_hour"]:
+                if precipitation >= rainfall_rules["high_mm"]:
 
                     add_alert(
                         "HEAVY_PRECIPITATION",
@@ -108,9 +111,9 @@ def generate_alerts(forecasts, rules):
                         f"Forecast precipitation is {precipitation} mm"
                     )
 
-            if wind_speed is not None:
+            if wind_rules["enabled"] and wind_speed is not None:
 
-                if wind_speed >= rules["high_wind_speed_kmh"]:
+                if wind_speed >= wind_rules["high_kmh"]:
 
                     add_alert(
                         "HIGH_WIND",
@@ -120,7 +123,7 @@ def generate_alerts(forecasts, rules):
 
     anomaly_file = PROCESSED_FOLDER / "weather_anomalies.csv"
 
-    if anomaly_file.exists():
+    if rules["anomaly"]["enabled"] and anomaly_file.exists():
 
         anomalies = pd.read_csv(anomaly_file)
 
@@ -143,7 +146,7 @@ def generate_alerts(forecasts, rules):
     return records
 
 
-def apply_cooldown(records, state, cooldown_hours):
+def apply_cooldown(records, state, cooldown_minutes):
 
     now = datetime.now(timezone.utc)
 
@@ -169,7 +172,7 @@ def apply_cooldown(records, state, cooldown_hours):
                 )
 
             if now - previous_time < timedelta(
-                hours=cooldown_hours
+                minutes=cooldown_minutes
             ):
                 continue
 
@@ -198,7 +201,7 @@ def main():
     accepted = apply_cooldown(
         generated,
         state,
-        rules["cooldown_hours"]
+        rules["cooldown_minutes"]
     )
 
     save_json(STATE_FILE, state)

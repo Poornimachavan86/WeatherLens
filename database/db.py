@@ -5,7 +5,6 @@ from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
 
-
 ROOT = Path(__file__).resolve().parent.parent
 
 load_dotenv(ROOT / ".env")
@@ -16,11 +15,11 @@ def get_connection(database=None):
     return psycopg.connect(
         host=os.getenv("PGHOST"),
         port=os.getenv("PGPORT", "5432"),
-        dbname=database or os.getenv("PGDATABASE", "weatherlens"),
+        dbname=database or os.getenv("PGDATABASE"),
         user=os.getenv("PGUSER"),
         password=os.getenv("PGPASSWORD"),
         sslmode=os.getenv("PGSSLMODE", "require"),
-        connect_timeout=15
+        connect_timeout=20
     )
 
 
@@ -45,11 +44,11 @@ if __name__ == "__main__":
     result = test_connection()
 
     print("=" * 45)
-    print("WEATHERLENS AZURE DATABASE CONNECTION")
+    print("WEATHERLENS AZURE DATABASE")
     print("=" * 45)
 
     print("Database:", result[0])
-    print("User:", result[1])
-    print("PostgreSQL:", result[2].split(",")[0])
+    print("Username:", result[1])
+    print("Version:", result[2].split(",")[0])
 
-    print("\nCONNECTION SUCCESSFUL!")
+    print("\nDATABASE CONNECTION SUCCESSFUL!")
