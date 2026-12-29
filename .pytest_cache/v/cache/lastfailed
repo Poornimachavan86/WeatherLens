@@ -1,0 +1,4 @@
+{
+  "tests/test_dashboard.py::test_navigation_separates_public_pages_from_admin": true,
+  "tests/test_admin_auth.py::test_admin_login_page_accepts_the_configured_form_credentials": true
+}

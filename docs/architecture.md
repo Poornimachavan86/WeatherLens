@@ -8,7 +8,9 @@ WeatherLens is a Python Streamlit application with scheduled data collection, Po
 
 ### Dashboard
 
-`streamlit_app.py` registers public Overview, Place, Forecast Trust, Weather Intelligence, and Admin sign-in pages. The System Health page is hidden until `current_admin_session()` validates an authenticated Supabase Auth user against a server-side email allowlist.
+`streamlit_app.py` registers public Overview, Place, Forecast Trust, Weather Intelligence, and Admin sign-in pages. The protected Admin pages are hidden until `current_admin_session()` validates the server-side Admin session.
+
+The Admin-only Analytics Studio explores historical ERA5 patterns, matched forecast performance, saved alerts, and anomaly signals using filtered interactive charts.
 
 ### Live weather
 
@@ -65,6 +67,6 @@ GitHub Actions runs `.github/workflows/weatherlens_pipeline.yml` every six hours
 
 - Public dashboard data access is read-only.
 - Collection credentials are server-side or supplied through GitHub Secrets.
-- Supabase credentials and database credentials are not part of source files.
-- Administrator authorization is checked server-side against `WEATHERLENS_ADMIN_EMAILS`.
+- Admin and database credentials are configured server-side and are not part of source files.
+- The single-user Admin demo uses `WEATHERLENS_ADMIN_USERNAME` and `WEATHERLENS_ADMIN_PASSWORD`; it is not intended as production identity management.
 - Database URLs and passwords must not appear in documentation or screenshots.

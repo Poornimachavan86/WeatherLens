@@ -1,0 +1,14 @@
+
+flowchart TD
+    A[Open-Meteo API] --> B[Python Collectors]
+    B --> C[Data Validation]
+    C --> D[Azure PostgreSQL]
+    D --> E[Data Processing]
+    E --> F[Forecast Evaluation]
+    F --> G[Anomaly Detection]
+    G --> H[Weather Alerts]
+    D --> I[Streamlit Dashboard]
+    F --> I
+    G --> I
+    H --> I
+    J[GitHub Actions] --> B

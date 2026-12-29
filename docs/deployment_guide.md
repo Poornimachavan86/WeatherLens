@@ -32,15 +32,12 @@ APP_PGPASSWORD
 APP_PGSSLMODE (optional)
 ```
 
-Configure Supabase Admin authentication:
+Configure the Admin sign-in credentials:
 
 ```text
-SUPABASE_URL
-SUPABASE_ANON_KEY
-WEATHERLENS_ADMIN_EMAILS
+WEATHERLENS_ADMIN_USERNAME
+WEATHERLENS_ADMIN_PASSWORD
 ```
-
-The correct allowlist variable in the implementation is `WEATHERLENS_ADMIN_EMAILS`.
 
 Use Streamlit secrets or provider environment variables in hosted deployments instead of committing `.env`.
 
@@ -66,11 +63,10 @@ Deploy `streamlit_app.py` with Python dependencies from `requirements.txt`. Add:
 
 - `PG*` secrets for collection/bootstrap operations.
 - `APP_PG*` secrets for dashboard reads.
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `WEATHERLENS_ADMIN_EMAILS`
+- `WEATHERLENS_ADMIN_USERNAME`
+- `WEATHERLENS_ADMIN_PASSWORD`
 
-Keep the public dashboard read-only. The System Health route is visible only after a valid Supabase Admin session.
+Keep the public dashboard read-only. Protected pages require a valid Admin session. The shared-password login is for a single-user demo; use a production identity provider before exposing a deployment publicly.
 
 ## GitHub Actions
 

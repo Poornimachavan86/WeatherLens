@@ -32,7 +32,7 @@ page_header(
     "A private operations view of the weather data pipeline and application health.",
     ":material/settings:",
 )
-st.caption(f"Authenticated administrator: {admin_session['email']}")
+st.caption(f"Authenticated administrator: {admin_session['username']}")
 st.info(
     "Dashboard database access uses a restricted read-only role. Data collection "
     "and table setup use separate server-side credentials.",

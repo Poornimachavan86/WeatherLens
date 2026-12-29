@@ -6,7 +6,6 @@ from admin_auth import (
     AdminAuthError,
     authenticate_admin,
     current_admin_session,
-    get_auth_configuration,
     sign_out_admin,
 )
 
@@ -28,7 +27,7 @@ if session:
         icon=":material/verified_user:",
         elevated=True,
     ):
-        st.success(f"Signed in as {session['email']}.")
+        st.success(f"Signed in as {session['username']}.")
         admin_links = st.columns(3)
         admin_links[0].page_link(
             "app_pages/3_Forecast_Trust.py",
@@ -63,63 +62,49 @@ else:
     if notice:
         st.info(notice)
 
-    try:
-        get_auth_configuration()
-    except AdminAuthError as error:
-        with st.card(
-            "Admin access is locked",
-            icon=":material/lock:",
-            elevated=True,
-        ):
-            st.warning(str(error))
-            st.caption(
-                "Configure Supabase Auth and the server-side admin email allowlist "
-                "before signing in."
+    with st.card(
+        "Administrator access",
+        icon=":material/admin_panel_settings:",
+        caption="Sign in with the WeatherLens Admin credentials.",
+        elevated=True,
+    ):
+        with st.form("weatherlens_admin_login"):
+            username = st.text_input(
+                "Admin username",
+                autocomplete="username",
+                key="weatherlens_admin_username_input",
             )
-    else:
-        with st.card(
-            "Authorized administrators",
-            icon=":material/admin_panel_settings:",
-            caption="Credentials are verified by Supabase Auth and are not persisted by WeatherLens.",
-            elevated=True,
-        ):
-            with st.form("weatherlens_admin_login"):
-                email = st.text_input(
-                    "Admin email",
-                    autocomplete="email",
-                    key="weatherlens_admin_email_input",
-                )
-                password = st.text_input(
-                    "Password",
-                    type="password",
-                    autocomplete="current-password",
-                    key="weatherlens_admin_password_input",
-                )
-                submitted = st.form_submit_button(
-                    "Sign in securely",
-                    type="primary",
-                    icon=":material/login:",
-                    width="stretch",
-                )
+            password = st.text_input(
+                "Password",
+                type="password",
+                autocomplete="current-password",
+                key="weatherlens_admin_password_input",
+            )
+            submitted = st.form_submit_button(
+                "Sign in",
+                type="primary",
+                icon=":material/login:",
+                width="stretch",
+            )
 
-        if submitted:
-            try:
-                session = authenticate_admin(email, password)
-            except AdminAuthError as error:
-                st.session_state["weatherlens_admin_login_error"] = str(error)
-                st.session_state["weatherlens_clear_admin_password"] = True
-                st.rerun()
-            else:
-                st.session_state[AUTH_SESSION_KEY] = session
-                st.session_state.pop("weatherlens_admin_login_error", None)
-                st.session_state["weatherlens_clear_admin_password"] = True
-                st.rerun()
+    if submitted:
+        try:
+            session = authenticate_admin(username, password)
+        except AdminAuthError as error:
+            st.session_state["weatherlens_admin_login_error"] = str(error)
+            st.session_state["weatherlens_clear_admin_password"] = True
+            st.rerun()
+        else:
+            st.session_state[AUTH_SESSION_KEY] = session
+            st.session_state.pop("weatherlens_admin_login_error", None)
+            st.session_state["weatherlens_clear_admin_password"] = True
+            st.rerun()
 
-        login_error = st.session_state.pop("weatherlens_admin_login_error", None)
-        if login_error:
-            st.error(login_error)
+    login_error = st.session_state.pop("weatherlens_admin_login_error", None)
+    if login_error:
+        st.error(login_error)
 
-        st.caption(
-            "Admin accounts must already exist in Supabase Auth and their email "
-            "must be included in WEATHERLENS_ADMIN_EMAILS."
-        )
+    st.caption(
+        "Set WEATHERLENS_ADMIN_USERNAME and WEATHERLENS_ADMIN_PASSWORD in the "
+        "server-side .env file or Streamlit secrets."
+    )

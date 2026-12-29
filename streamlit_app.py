@@ -19,7 +19,7 @@ st.sidebar.info(
 
 admin_session = current_admin_session()
 if admin_session:
-    st.sidebar.success(f"Admin session · {admin_session['email']}")
+    st.sidebar.success(f"Admin session · {admin_session['username']}")
 
 pages = [
     st.Page(
@@ -49,16 +49,22 @@ pages = [
         title="Admin sign-in",
         url_path="Admin",
         icon=":material/lock:",
-        help=(
-            "Sign in with a Supabase Auth account listed in the server-side "
-            "WeatherLens Admin allowlist."
-        ),
+        help="Sign in with the server-configured WeatherLens Admin credentials.",
     ),
 ]
 
 if admin_session:
     pages.extend(
         [
+            st.Page(
+                "app_pages/7_Weather_Analytics.py",
+                title="Analytics studio",
+                icon=":material/analytics:",
+                help=(
+                    "Private interactive dashboards for historical climate, "
+                    "forecast performance, alerts, and anomalies."
+                ),
+            ),
             st.Page(
                 "app_pages/3_Forecast_Trust.py",
                 title="Forecast evaluation",

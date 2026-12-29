@@ -1,35 +1,34 @@
 # WeatherLens Admin access
 
-Public weather dashboards are read-only. System health is available only after
-Supabase Auth verifies an account whose email is in the server-side
-`WEATHERLENS_ADMIN_EMAILS` allowlist.
+Public weather dashboards are read-only. The Admin page accepts one server-side
+username and password configured through the local `.env` file or Streamlit
+secrets. The password is not stored in the repository or Admin session.
 
-The public navigation contains Overview, Place, and Admin sign-in. Forecast
-evaluation, saved alerts, weather intelligence, and System Health appear in
-navigation only after an Admin session is verified, and each internal page
-checks authorization again before loading its data.
+The public navigation contains Overview, Place, and Admin sign-in. Analytics
+Studio, Forecast evaluation, saved alerts, weather intelligence, and System
+Health appear in navigation only after an Admin session is verified, and each
+internal page checks authorization again before loading its data.
 
 Forecast evaluation is not model training. The available forecast-to-ERA5
 matched dataset is a four-city Indian pilot; WeatherLens does not calculate
 global trust scores until matched evaluation data is available for additional
 locations.
 
-## Configure Supabase Auth
+## Configure Admin credentials
 
-1. In Supabase, enable email/password sign-in and create the administrator in
-   **Authentication → Users**. Confirm the email address.
-2. Set these values in the local `.env` file or the deployment's Streamlit
-   secrets. Use the project URL and **anon/publishable key**, never the
-   `service_role` key:
+Set these values in the local `.env` file or the deployment's Streamlit
+secrets:
 
    ```text
-   SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-   SUPABASE_ANON_KEY=your_anon_or_publishable_key
-   WEATHERLENS_ADMIN_EMAILS=admin@example.com
+   WEATHERLENS_ADMIN_USERNAME=admin
+   WEATHERLENS_ADMIN_PASSWORD=your_admin_password
    ```
 
-   Multiple administrator emails can be comma-separated. The email check is
-   case-insensitive. Keep `.env` and Streamlit secrets out of source control.
+The local demo credentials are kept in the ignored local `.env` file, not in
+source code. For a hosted deployment, replace the demo password with a unique,
+strong secret configured in the hosting platform. This is a shared-password
+gate intended for a single-user project demo, not production identity
+management or a multi-user authentication system.
 
 ## Use a read-only database role
 
@@ -62,9 +61,10 @@ health is reported as unavailable; public weather pages remain usable.
 
 ## Security behavior
 
-- Admin passwords are sent over HTTPS directly from the Streamlit server to
-  Supabase Auth and are not saved by WeatherLens.
-- Access and refresh tokens stay in server-side Streamlit session state.
+- Admin credentials are read from server-side environment variables or
+  Streamlit secrets and are never included in the repository.
+- Successful login creates an eight-hour server-side Streamlit session; the
+  password is not retained in session state.
 - The Admin page checks authorization itself as well as being hidden from
   public navigation.
 - Public visitors can read the weather displayed in the dashboard, but the

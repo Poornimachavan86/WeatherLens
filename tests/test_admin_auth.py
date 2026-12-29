@@ -1,27 +1,18 @@
+from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import call
 
 import pytest
+import requests
+from streamlit.testing.v1 import AppTest
 
 import admin_auth
-
-
-class FakeResponse:
-    def __init__(self, status_code, payload=None):
-        self.status_code = status_code
-        self.ok = status_code < 400
-        self.content = b"response" if payload is not None else b""
-        self.payload = payload
-
-    def json(self):
-        return self.payload
+import weather_service
 
 
 def configure_auth(monkeypatch, **overrides):
     settings = {
-        "SUPABASE_URL": "https://weatherlens.supabase.co",
-        "SUPABASE_ANON_KEY": "public-anon-key",
-        "WEATHERLENS_ADMIN_EMAILS": "admin@example.com, operator@example.com",
+        "WEATHERLENS_ADMIN_USERNAME": "admin",
+        "WEATHERLENS_ADMIN_PASSWORD": "test-secret",
     }
     settings.update(overrides)
     monkeypatch.setattr(
@@ -31,121 +22,79 @@ def configure_auth(monkeypatch, **overrides):
     )
 
 
-def test_admin_sign_in_verifies_supabase_user_and_allowlist(monkeypatch):
+def test_admin_sign_in_accepts_configured_credentials(monkeypatch):
     configure_auth(monkeypatch)
-    request_mock = [
-        FakeResponse(
-            200,
-            {
-                "access_token": "access-token",
-                "refresh_token": "refresh-token",
-                "expires_in": 3600,
-            },
-        ),
-        FakeResponse(
-            200,
-            {"id": "user-1", "email": "Admin@Example.com"},
-        ),
-    ]
-    monkeypatch.setattr(
-        admin_auth.requests,
-        "request",
-        lambda *args, **kwargs: request_mock.pop(0),
-    )
 
-    session = admin_auth.authenticate_admin("admin@example.com", "password")
+    session = admin_auth.authenticate_admin("admin", "test-secret")
 
-    assert session["email"] == "admin@example.com"
-    assert session["user_id"] == "user-1"
-    assert session["access_token"] == "access-token"
+    assert session["username"] == "admin"
+    assert session["expires_at"] > admin_auth.time()
+    assert "password" not in session
+    assert "access_token" not in session
 
 
-def test_sign_in_denies_authenticated_email_not_on_allowlist(monkeypatch):
+@pytest.mark.parametrize(
+    ("username", "password"),
+    [
+        ("visitor", "test-secret"),
+        ("admin", "wrong-secret"),
+    ],
+)
+def test_admin_sign_in_rejects_incorrect_credentials(
+    monkeypatch, username, password
+):
     configure_auth(monkeypatch)
-    responses = [
-        FakeResponse(
-            200,
-            {
-                "access_token": "access-token",
-                "refresh_token": "refresh-token",
-                "expires_in": 3600,
-            },
-        ),
-        FakeResponse(200, {"id": "user-2", "email": "visitor@example.com"}),
-    ]
-    monkeypatch.setattr(
-        admin_auth.requests,
-        "request",
-        lambda *args, **kwargs: responses.pop(0),
-    )
 
-    with pytest.raises(admin_auth.AdminAuthError, match="not on the"):
-        admin_auth.authenticate_admin("visitor@example.com", "password")
+    with pytest.raises(admin_auth.AdminAuthError, match="Username or password"):
+        admin_auth.authenticate_admin(username, password)
 
 
-def test_auth_configuration_rejects_non_https_supabase_url(monkeypatch):
-    configure_auth(monkeypatch, SUPABASE_URL="http://weatherlens.example")
+def test_admin_sign_in_requires_both_configured_credentials(monkeypatch):
+    configure_auth(monkeypatch, WEATHERLENS_ADMIN_PASSWORD="")
 
-    with pytest.raises(admin_auth.AdminAuthConfigurationError, match="HTTPS"):
+    with pytest.raises(admin_auth.AdminAuthConfigurationError, match="WEATHERLENS_ADMIN"):
         admin_auth.get_auth_configuration()
 
 
-def test_expired_admin_session_refreshes_tokens_and_rechecks_user(monkeypatch):
+def test_current_admin_session_expires_and_clears_session(monkeypatch):
     configure_auth(monkeypatch)
     state = {
         admin_auth.AUTH_SESSION_KEY: {
-            "access_token": "expired-access",
-            "refresh_token": "old-refresh",
-            "expires_at": 0,
-            "email": "admin@example.com",
+            "username": "admin",
+            "expires_at": 999,
         }
     }
     monkeypatch.setattr(admin_auth, "st", SimpleNamespace(session_state=state))
     monkeypatch.setattr(admin_auth, "time", lambda: 1000)
-    responses = [
-        FakeResponse(
-            200,
-            {
-                "access_token": "new-access",
-                "refresh_token": "new-refresh",
-                "expires_in": 3600,
-            },
-        ),
-        FakeResponse(200, {"id": "user-1", "email": "admin@example.com"}),
-    ]
-    requests_seen = []
-
-    def fake_request(*args, **kwargs):
-        requests_seen.append(call(*args, **kwargs))
-        return responses.pop(0)
-
-    monkeypatch.setattr(admin_auth.requests, "request", fake_request)
-
-    session = admin_auth.current_admin_session()
-
-    assert session["access_token"] == "new-access"
-    assert state[admin_auth.AUTH_SESSION_KEY]["refresh_token"] == "new-refresh"
-    assert requests_seen[0].kwargs["json"] == {"refresh_token": "old-refresh"}
-
-
-def test_failed_refresh_fails_closed_and_prompts_for_sign_in(monkeypatch):
-    configure_auth(monkeypatch)
-    state = {
-        admin_auth.AUTH_SESSION_KEY: {
-            "access_token": "expired-access",
-            "refresh_token": "invalid-refresh",
-            "expires_at": 0,
-            "email": "admin@example.com",
-        }
-    }
-    monkeypatch.setattr(admin_auth, "st", SimpleNamespace(session_state=state))
-    monkeypatch.setattr(admin_auth, "time", lambda: 1000)
-    monkeypatch.setattr(
-        admin_auth.requests,
-        "request",
-        lambda *args, **kwargs: FakeResponse(401, {"message": "expired"}),
-    )
 
     assert admin_auth.current_admin_session() is None
     assert admin_auth.AUTH_SESSION_KEY not in state
     assert admin_auth.AUTH_NOTICE_KEY in state
+
+
+def test_sign_out_clears_admin_session(monkeypatch):
+    state = {admin_auth.AUTH_SESSION_KEY: {"username": "admin"}}
+    monkeypatch.setattr(admin_auth, "st", SimpleNamespace(session_state=state))
+
+    assert admin_auth.sign_out_admin()
+    assert admin_auth.AUTH_SESSION_KEY not in state
+
+
+def test_admin_login_page_authenticates_the_configured_form_credentials(monkeypatch):
+    configure_auth(monkeypatch)
+
+    def disable_forecast_requests(*args, **kwargs):
+        raise requests.ConnectionError("Network requests disabled in this test.")
+
+    monkeypatch.setattr(weather_service, "fetch_forecast", disable_forecast_requests)
+    app = AppTest.from_file(
+        Path(__file__).resolve().parents[1] / "streamlit_app.py",
+        default_timeout=15,
+    ).run()
+    app.switch_page("app_pages/6_Admin_Login.py").run()
+    app.text_input(key="weatherlens_admin_username_input").set_value("admin")
+    app.text_input(key="weatherlens_admin_password_input").set_value("test-secret")
+    app.form_submit_button[0].click().run()
+
+    assert not app.exception
+    assert any("Signed in as admin" in item.value for item in app.success)

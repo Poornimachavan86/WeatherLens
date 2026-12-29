@@ -60,6 +60,7 @@ def render_location_search():
 
     if submitted:
         st.session_state.pop("weather_region_query", None)
+        search_failed = False
         try:
             with st.spinner("Finding matching places..."):
                 st.session_state.weather_location_results = search_locations(query)
@@ -74,9 +75,10 @@ def render_location_search():
                     )
         except (requests.RequestException, ValueError) as error:
             st.session_state.weather_location_results = []
+            search_failed = True
             st.error(f"Location search failed: {error}")
 
-        if not st.session_state.weather_location_results:
+        if not search_failed and not st.session_state.weather_location_results:
             st.warning("No matching places found. Try a more specific name.")
 
     matches = st.session_state.get("weather_location_results", [])

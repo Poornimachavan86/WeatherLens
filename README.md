@@ -14,7 +14,7 @@ People and student project users need a single interface that separates live wea
 - Detect temperature departures from a city-hour historical baseline.
 - Generate configurable weather alerts with a cooldown period.
 - Store forecast and evaluation data in PostgreSQL.
-- Protect administrative operations with Supabase Auth and an email allowlist.
+- Protect administrative pages with server-side Admin credentials.
 - Automate recurring collection and ingestion with GitHub Actions.
 
 ## Proposed solution
@@ -36,7 +36,7 @@ Historical/ERA5 pipeline  ->  Processed CSV  ->  Streamlit dashboard
                                       +-> Alert generation
                                       +-> Forecast trust metrics
 
-Supabase Auth -> Server-side allowlist -> Hidden system health page
+Admin sign-in -> Server-side session -> Protected Admin pages
 GitHub Actions -> scheduled/manual collection -> PostgreSQL ingestion
 ```
 
@@ -51,7 +51,7 @@ GitHub Actions -> scheduled/manual collection -> PostgreSQL ingestion
 | Weather API | Open-Meteo Forecast, Geocoding, and Archive APIs |
 | Database | PostgreSQL-compatible cloud database |
 | Database driver | psycopg 3 |
-| Authentication | Supabase Auth |
+| Authentication | Server-side Admin credentials (demo) |
 | Automation | GitHub Actions |
 | Testing | pytest, pytest-cov |
 
@@ -111,6 +111,7 @@ Accepted alerts have a 180-minute cooldown keyed by city, model, and alert type.
 - Seven-day outlook.
 - Recent historical archive.
 - Forecast model scorecards.
+- Admin-only interactive climate, forecast-performance, and event analytics dashboards.
 - ERA5 MAE, bias, valid pair count, and ±2 C trust score.
 - Seasonal anomaly records.
 - Saved weather alert history with session-only viewed status.
@@ -155,12 +156,13 @@ PGPASSWORD=
 PGSSLMODE=require
 APP_PGUSER=
 APP_PGPASSWORD=
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-WEATHERLENS_ADMIN_EMAILS=
+WEATHERLENS_ADMIN_USERNAME=admin
+WEATHERLENS_ADMIN_PASSWORD=
 ```
 
-Do not commit `.env` or screenshots containing credentials.
+Set `WEATHERLENS_ADMIN_PASSWORD` in `.env` before signing in. The local demo
+username is `admin`; choose a strong unique password before deploying. Do not
+commit `.env` or screenshots containing credentials.
 
 ## Execution
 
