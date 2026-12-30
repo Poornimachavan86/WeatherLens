@@ -1,3 +1,4 @@
+from ui_blocks import dashboard, focus_map
 import requests
 import streamlit as st
 
@@ -227,13 +228,10 @@ else:
                 ),
                 border=True,
             )
-            humidity = current.get("relative_humidity_2m")
-            humidity_valid = isinstance(humidity, (int, float)) and 0 <= humidity <= 100
             metric_columns[1].metric(
-                "Relative humidity",
-                f"{humidity:.0f}%" if humidity_valid else "Unavailable",
+                "Humidity",
+                f"{current.get('relative_humidity_2m', '—')}%",
                 border=True,
-                help="Relative humidity is the percentage of moisture in the air compared with the maximum possible at the same temperature. It can be high even when the air temperature is below 0°C.",
             )
             metric_columns[2].metric(
                 "Wind",
@@ -251,10 +249,6 @@ else:
                 f"{current.get('precipitation', '—')} mm",
                 border=True,
             )
-        st.caption(
-            "Data source: Open-Meteo forecast model · Current-condition timestamp is shown above. "
-            "Relative humidity is not a temperature reading and is not expected to fall when temperature is below 0°C."
-        )
         st.caption(
             f"Forecast grid point: {float(selected_forecast.get('latitude', location['latitude'])):.3f}, "
             f"{float(selected_forecast.get('longitude', location['longitude'])):.3f}. "
@@ -284,14 +278,18 @@ else:
                 )
         with map_column:
             with st.card(
-                "Weather around the world",
+                "Location map",
                 icon=":material/map:",
-                caption="Explore live forecasts for representative cities on every inhabited continent.",
+                caption="Centred on your place. Switch on world view for global cities.",
                 elevated=True,
             ):
                 map_forecasts = dict(forecast_results)
                 map_forecasts["selected"] = selected_forecast
-                render_weather_map(coverage_frame(location, map_forecasts))
+                if st.toggle("Show world view", key="world_view"):
+                    render_weather_map(coverage_frame(location, map_forecasts))
+                else:
+                    focus_map(location["latitude"], location["longitude"],
+                              location_label(location))
     else:
         with st.card(
             "Weather unavailable",
@@ -376,6 +374,8 @@ else:
                         on_click=_select_city,
                         args=(city,),
                     )
+
+dashboard(location["latitude"], location["longitude"], location_label(location))
 
 st.caption(
     "Live forecasts: Open-Meteo · Forecast values describe model grid cells, "

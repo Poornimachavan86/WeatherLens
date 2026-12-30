@@ -25,8 +25,8 @@ def conditions(lat, lon):
     weather = _get(
         "https://api.open-meteo.com/v1/forecast", latitude=lat, longitude=lon, timezone="auto",
         current="temperature_2m,relative_humidity_2m,dew_point_2m,pressure_msl,visibility,wind_speed_10m",
-        hourly="temperature_2m,relative_humidity_2m,precipitation",
-        daily="temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,"
+        hourly="temperature_2m,relative_humidity_2m,precipitation,precipitation_probability",
+        daily="weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,"
               "uv_index_max,sunrise,sunset")
     return weather
 
@@ -71,4 +71,7 @@ def forecast_alerts(daily):
             value = value[i] if i < len(value) else None
             if value is not None and (value >= limit if op == ">=" else value <= limit):
                 found.append(f"{day}: {label}, {value} {unit}".strip())
+        code = (daily.get("weather_code") or [])
+        if i < len(code) and code[i] is not None and code[i] >= 95:
+            found.append(f"{day}: Thunderstorm expected")
     return found

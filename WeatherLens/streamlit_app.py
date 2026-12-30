@@ -1,6 +1,7 @@
 import streamlit as st
 
 from admin_auth import current_admin_session
+from ui_style import apply_style
 
 
 st.set_page_config(
@@ -9,6 +10,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+apply_style()
 
 st.sidebar.title("WeatherLens", anchor=False)
 st.sidebar.caption("Weather now. Forecasts next. Confidence always.")
@@ -44,6 +47,9 @@ pages = [
         icon=":material/location_on:",
         help="Explore current conditions, an interactive forecast, and weather history for any searched place.",
     ),
+    st.Page("app_pages/10_Explore.py", title="Exact place", icon=":material/my_location:"),
+    st.Page("app_pages/11_Compare.py", title="Compare", icon=":material/compare_arrows:"),
+    st.Page("app_pages/8_Accuracy.py", title="Accuracy", icon=":material/verified:"),
     st.Page(
         "app_pages/6_Admin_Login.py",
         title="Admin sign-in",
@@ -94,6 +100,10 @@ if admin_session:
             ),
         ]
     )
+
+if admin_session:
+    pages.append(st.Page("app_pages/9_Audit_Workflow.py", title="Audit and workflow",
+                         icon=":material/account_tree:"))
 
 page = st.navigation(pages, position="top")
 page.run()

@@ -1,18 +1,19 @@
 import streamlit as st
 
 CSS = """<style>
-.stApp {background-image: radial-gradient(at 10% 0%, rgba(56,189,248,.20), transparent 45%),
-  radial-gradient(at 90% 10%, rgba(167,139,250,.18), transparent 40%);}
-[data-testid="stMetric"], [data-testid="stForm"] {background: rgba(127,160,190,.10);
-  border: 1px solid rgba(127,180,220,.30); border-radius: 18px; padding: 1rem;
-  backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgba(5,30,50,.14);
-  transition: transform .2s ease, border-color .2s ease;}
-[data-testid="stMetric"] {animation: rise .5s ease both;}
-[data-testid="stMetric"]:hover {transform: translateY(-3px); border-color: #38bdf8;}
-@keyframes rise {from {opacity: 0; transform: translateY(8px);}}
+[data-testid="stMetric"], [data-testid="stForm"], [data-testid="stPlotlyChart"] {
+  border: 1px solid rgba(125,160,190,.28); border-radius: 14px; padding: .8rem;
+  background: rgba(125,160,190,.07); box-shadow: 0 4px 16px rgba(5,20,35,.12);}
+[data-testid="stMetric"] {animation: rise .45s ease both; transition: transform .2s, border-color .2s;}
+[data-testid="stMetric"]:hover {transform: translateY(-2px); border-color: #38bdf8;}
+.stButton button, .stDownloadButton button {border-radius: 10px; transition: transform .15s;}
+.stButton button:hover, .stDownloadButton button:hover {transform: translateY(-1px);}
+h2, h3 {letter-spacing: -.01em;}
+@keyframes rise {from {opacity: 0; transform: translateY(6px);}}
 @media (prefers-reduced-motion: reduce) {* {animation: none !important; transition: none !important;}}
 </style>"""
 
 
 def apply_style():
     st.markdown(CSS, unsafe_allow_html=True)
+    st.sidebar.caption("WeatherLens build v4")

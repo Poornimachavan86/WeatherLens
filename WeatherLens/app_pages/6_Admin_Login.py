@@ -1,7 +1,5 @@
 import streamlit as st
 
-from admin_audit import record_event
-
 from admin_auth import (
     AUTH_NOTICE_KEY,
     AUTH_SESSION_KEY,
@@ -10,6 +8,7 @@ from admin_auth import (
     current_admin_session,
     sign_out_admin,
 )
+from audit import log_event
 
 
 st.title("Admin sign-in", icon=":material/lock:", anchor=False)
@@ -46,12 +45,14 @@ if session:
             label="System health",
             icon=":material/monitor_heart:",
         )
+        st.page_link("app_pages/9_Audit_Workflow.py", label="Audit log and system workflow",
+                     icon=":material/account_tree:")
         if st.button(
             "Sign out",
             icon=":material/logout:",
             key="weatherlens_admin_sign_out",
         ):
-            record_event(session["username"], "admin_logout", "Administrator signed out")
+            log_event(session["username"], "signed out")
             if sign_out_admin():
                 st.session_state[AUTH_NOTICE_KEY] = "You have been signed out."
             else:
@@ -94,12 +95,12 @@ else:
         try:
             session = authenticate_admin(username, password)
         except AdminAuthError as error:
-            record_event(username or "unknown", "admin_login_failed", "Invalid administrator credentials")
+            log_event(username or "unknown", "sign-in failed")
             st.session_state["weatherlens_admin_login_error"] = str(error)
             st.session_state["weatherlens_clear_admin_password"] = True
             st.rerun()
         else:
-            record_event(session["username"], "admin_login", "Successful administrator sign-in")
+            log_event(session["username"], "signed in")
             st.session_state[AUTH_SESSION_KEY] = session
             st.session_state.pop("weatherlens_admin_login_error", None)
             st.session_state["weatherlens_clear_admin_password"] = True

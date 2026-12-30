@@ -6,7 +6,6 @@ import requests
 import streamlit as st
 
 from admin_auth import current_admin_session
-from admin_audit import recent_events
 from app_pages.shared import page_header
 from dashboard_utils import (
     database_status,
@@ -28,6 +27,8 @@ if not admin_session:
     )
     st.stop()
 
+from ui_blocks import audit_panel
+
 page_header(
     "System health",
     "A private operations view of the weather data pipeline and application health.",
@@ -39,6 +40,9 @@ st.info(
     "and table setup use separate server-side credentials.",
     icon=":material/security:",
 )
+
+st.page_link("app_pages/9_Audit_Workflow.py", label="Open system workflow diagram")
+audit_panel()
 
 database_ok, database_message = database_status()
 try:
@@ -161,23 +165,3 @@ with st.expander("Download project datasets"):
             mime="text/csv",
             key=f"download_{filename}",
         )
-
-
-with st.card(
-    "Administrator audit trail",
-    icon=":material/history:",
-    caption="Recent successful and failed sign-ins and sign-outs recorded by this app instance.",
-    elevated=True,
-):
-    events = recent_events(200)
-    if events:
-        st.dataframe(pd.DataFrame(events), hide_index=True, width="stretch")
-        st.download_button(
-            "Export audit events (CSV)",
-            data=pd.DataFrame(events).to_csv(index=False),
-            file_name="weatherlens_admin_audit.csv",
-            mime="text/csv",
-        )
-    else:
-        st.info("No administrator events have been recorded on this app instance yet.")
-    st.warning("Deployment note: this lightweight audit store is local SQLite. Streamlit Community Cloud storage can be ephemeral; use a managed persistent audit store before treating this as a compliance-grade log.")

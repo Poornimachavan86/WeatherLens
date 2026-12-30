@@ -38,6 +38,7 @@ def show(figure):
     st.plotly_chart(figure, width="stretch")
 
 
+st.download_button("Download comparison CSV", h.to_csv(index=False), "comparison.csv", "text/csv")
 trend, humid, rain, heat, relation = st.tabs(
     ["Temperature", "Humidity", "Rain", "Heatmap", "Temperature and humidity"])
 with trend:

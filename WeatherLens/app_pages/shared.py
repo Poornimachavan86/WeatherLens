@@ -94,6 +94,9 @@ def render_location_search():
         )
 
     location = get_selected_location()
+    if str(location.get("feature_code", "")).startswith(("PCL", "ADM")):
+        st.warning("This is the centre of a whole country or region, not a city. "
+                   "Search a city name, or use Exact place.")
     if matches:
         st.caption(
             f"Showing {location_label(location)} · local timezone "

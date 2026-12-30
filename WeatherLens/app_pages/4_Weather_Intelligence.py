@@ -1,3 +1,5 @@
+from ui_blocks import dashboard
+from app_pages.shared import get_selected_location, location_label
 import requests
 import streamlit as st
 
@@ -145,7 +147,11 @@ with st.card(
     else:
         st.info("Choose thresholds and run a check to evaluate a location.")
 
+live = get_selected_location()
+dashboard(live["latitude"], live["longitude"], location_label(live))
+
 st.markdown("### Recent saved alerts")
+st.caption("Saved records from the last pipeline run; they change only when it runs.")
 try:
     alerts = load_processed_csv("weather_alerts.csv")
 except (FileNotFoundError, ValueError, OSError) as error:

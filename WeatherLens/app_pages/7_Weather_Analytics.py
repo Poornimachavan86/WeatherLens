@@ -16,6 +16,9 @@ if not admin_session:
     )
     st.stop()
 
+st.page_link("app_pages/11_Compare.py", label="Compare any city or exact place (live)",
+             icon=":material/compare_arrows:")
+
 page_header(
     "Analytics studio",
     "Explore historical climate patterns, forecast performance, and weather signals.",
@@ -529,8 +532,16 @@ def _render_weather_events():
             caption="Use the filters above to narrow the events shown.",
             elevated=True,
         ):
+            table = (alerts.sort_values("timestamp", ascending=False)
+                     .drop_duplicates(["city", "model_name", "timestamp", "alert_type"])
+                     [["city", "timestamp", "severity", "model_name", "message"]]
+                     .rename(columns={"city": "City", "timestamp": "Forecast time",
+                                      "severity": "Level", "model_name": "Forecast model",
+                                      "message": "What it means"}))
+            st.download_button("Download CSV", table.to_csv(index=False), "alerts.csv",
+                               "text/csv", key="alerts_csv")
             st.dataframe(
-                alerts.sort_values("timestamp", ascending=False),
+                table,
                 hide_index=True,
                 alt="Saved weather alerts filtered by city and event period",
             )

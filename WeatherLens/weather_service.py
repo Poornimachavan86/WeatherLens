@@ -351,6 +351,7 @@ def search_locations(query):
                 "population": result.get("population"),
                 "elevation": result.get("elevation"),
                 "geoname_id": result.get("id"),
+                "feature_code": result.get("feature_code", ""),
             }
         )
     return matches
